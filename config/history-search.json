@@ -1,0 +1,13 @@
+{
+  "data_dir": "",
+  "history_file": "history.jsonl",
+  "default_limit": 10,
+  "max_entries": 5000,
+  "dedupe": true,
+  "timestamp_format": "%Y-%m-%dT%H:%M:%SZ",
+  "ignore_patterns": [
+    "^hist-search ",
+    "^history ",
+    "^clear$"
+  ]
+}
