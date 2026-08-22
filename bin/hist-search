@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+root_dir=$(cd -- "$script_dir/.." && pwd)
+
+# shellcheck source=../lib/history_core.bash
+source "$root_dir/lib/history_core.bash"
+
+usage() {
+  cat <<'USAGE'
+usage: hist-search <command> [options]
+
+commands:
+  add <command>         add or refresh a command
+  search <text>         search stored commands
+  recent [--limit N]    show recent commands
+  export                print the JSON Lines store
+  prune                 enforce the configured entry limit
+  stats                 show store information
+USAGE
+}
+
+parse_limit() {
+  local value=10
+  if [[ ${1:-} == '--limit' && -n ${2:-} ]]; then
+    value=$2
+  fi
+  [[ "$value" =~ ^[0-9]+$ ]] || value=10
+  printf '%s\n' "$value"
+}
+
+command_name=${1:-}
+if [[ -z "$command_name" ]]; then
+  usage
+  exit 2
+fi
+shift
+
+case "$command_name" in
+  add)
+    [[ $# -ge 1 ]] || { printf 'add needs a command\n' >&2; exit 2; }
+    hs_add_entry "$*"
+    ;;
+  search)
+    [[ $# -ge 1 ]] || { printf 'search needs text\n' >&2; exit 2; }
+    query=$1
+    shift
+    hs_search "$query" "$(parse_limit "${1:-}")"
+    ;;
+  recent)
+    hs_recent "$(parse_limit "${1:-}")"
+    ;;
+  export)
+    hs_export
+    ;;
+  prune)
+    hs_prune
+    ;;
+  stats)
+    hs_stats
+    ;;
+  help|-h|--help)
+    usage
+    ;;
+  *)
+    printf 'unknown command: %s\n' "$command_name" >&2
+    usage >&2
+    exit 2
+    ;;
+esac
