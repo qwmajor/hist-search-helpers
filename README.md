@@ -11,4 +11,4 @@ hist-search recent --limit 5
 
 History is stored as JSON Lines under `${XDG_DATA_HOME:-$HOME/.local/share}/hist-search/history.jsonl`. Adding a command that already exists updates its position instead of creating a duplicate row.
 
-Run the checks with `bash tests/run-tests.sh`.
+Set `HIST_SEARCH_CONFIG` to point at a different config file. Run the checks with `bash tests/run-tests.sh`.
