@@ -76,12 +76,23 @@ test_export_matches_store() {
   [[ "$exported" == "$stored" ]]
 }
 
+test_configured_search_limit() {
+  write_config 2
+  hs_add_entry 'echo six'
+  hs_add_entry 'echo seven'
+  hs_add_entry 'echo eight'
+  local out
+  out=$(hs_search echo 1)
+  [[ "$out" == *'echo eight'* ]]
+}
+
 run_case add_and_search test_add_and_search
 run_case dedupe_keeps_one test_dedupe_keeps_one
 run_case ignore_prefix test_ignore_prefix
 run_case recent_limit test_recent_limit
 run_case trim_store test_trim_store
 run_case export_matches_store test_export_matches_store
+run_case configured_search_limit test_configured_search_limit
 
 if (( failures > 0 )); then
   printf '%s failing tests\n' "$failures"
